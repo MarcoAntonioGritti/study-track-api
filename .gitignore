@@ -1,0 +1,40 @@
+# Variáveis de ambiente
+.env
+.env.*
+*.env
+
+#  Ambiente virtual
+venv/
+env/
+.venv/
+
+#  Cache do Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+#  Build / distribuição
+build/
+dist/
+*.egg-info/
+
+#  Testes / cobertura
+.coverage
+htmlcov/
+.pytest_cache/
+
+#  IDEs
+.vscode/
+.idea/
+
+#  Sistema operacional
+.DS_Store
+Thumbs.db
+
+#  Banco SQLite local
+*.db
+*.sqlite3
+
+#  Logs
+*.log

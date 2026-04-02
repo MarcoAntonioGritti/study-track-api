@@ -1,21 +1,22 @@
-from fastapi import FastAPI, Depends
-from .database import engine, Base, get_db
-from .models import UserModel
-from .schemas import UserCreate, UserResponse
-from sqlalchemy.orm import Session
+from fastapi import FastAPI
+from .database import init_db
+from contextlib import asynccontextmanager
 
 
-app = FastAPI()
+# Initialize the database
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    init_db()
+    yield
 
-Base.metadata.create_all(bind=engine)
+
+app = FastAPI(
+    lifespan=lifespan
+)  # Criando objeto FastApi e passando a função de lifespan para gerenciar o cilo de vida da aplicação,
+# garantindo que o banco de dados seja inicializado antes de processar as requisições.
 
 
-@app.post("/users", response_model=UserResponse)
-def create_user(user: UserCreate, db: Session = Depends(get_db)):
-    db_user = UserModel(name=user.name, email=user.email, password=user.password)
+# routes
+from .routes import users
 
-    db.add(db_user)
-    db.commit()
-    db.refresh(db_user)
-
-    return db_user
+app.include_router(users.router)

@@ -1,5 +1,4 @@
 from pydantic import BaseModel, EmailStr, field_serializer
-from uuid import UUID
 from datetime import datetime
 
 
@@ -10,7 +9,7 @@ class UserCreate(BaseModel):
 
 
 class UserResponse(BaseModel):
-    id: UUID
+    id: int
     name: str
     email: EmailStr
     created_at: datetime
@@ -27,3 +26,8 @@ class UserResponse(BaseModel):
         the method returns a formatted string like ``"28/02/2026 14:30:05"``.
         """
         return value.strftime("%d/%m/%Y %H:%M:%S")
+
+
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str
