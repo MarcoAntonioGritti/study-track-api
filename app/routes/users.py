@@ -5,6 +5,8 @@ from sqlalchemy.orm import Session
 from fastapi import Depends
 from app.database import get_db
 from app.core.security import hash_password, verify_password
+from app.core.security import create_access_token
+from app.core.security import get_current_user, revoke_token, oauth2_scheme
 
 router = APIRouter(
     prefix="/users",
@@ -44,4 +46,18 @@ def login_user(user_schema: UserLogin, db: Session = Depends(get_db)):
     if not verify_password(user_schema.password, user.password):
         return {"error": "Invalid password"}
 
-    return {"message": "Login successful"}
+    access_token = create_access_token(data={"sub": user.email})
+
+    return {"access_token": access_token, "token_type": "bearer"}
+
+
+@router.get("/logout")
+def logout(token: str = Depends(oauth2_scheme)):
+    """Revoga o token do usuário, desconectando-o."""
+    revoke_token(token)
+    return {"msg": "Desconectado com sucesso. Token revogado."}
+
+
+@router.get("/rota-protegida")
+def rota_protegida(user=Depends(get_current_user)):
+    return {"msg": f"Bem-vindo {user}"}
